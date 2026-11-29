@@ -10,13 +10,13 @@ Lama Music is an unofficial rebrand of **LastWave**, an open-source Android musi
 
 The rebranded application is a modified version of that work and is distributed under the GPLv3.
 
-## v6.1.2 - source build and the Convx interface
+## v6.1.2 — source build and the Convx interface
 
 From **v6.1.2** the application is built from the upstream **source tree**, not patched from the
 shipped APK, because the interface was ported from another GPL-3.0 project:
 
 - **Interface design:** [Convx](https://github.com/cosmictaserdev-creator/Convx), Copyright (C) 2026 the
-  Convx contributors, **GPL-3.0**. Only its visual language is used - colour tokens, corner radii,
+  Convx contributors, **GPL-3.0**. Only its visual language is used — colour tokens, corner radii,
   spacing metrics, motion curves, the type scale and the floating navigation capsule. No Convx
   playback, network, account or InnerTube code is included; Lama Music keeps its own engine,
   database, services and integrations.
@@ -38,12 +38,12 @@ Convx authors.
 The modified application is produced from the unmodified upstream release by the scripts in
 `scripts/`, applied to a decoded copy of the upstream APK:
 
-1. `input/LastWave-v5.3.0-universal.apk` - the unmodified upstream binary, published by the LastWave
+1. `input/LastWave-v5.3.0-universal.apk` — the unmodified upstream binary, published by the LastWave
    project with its own `SHA256SUMS.txt` (SHA-256 `eb0903a87dfffbd3e3eb410de138ffa09be00a3b9b229d6799e66b787a008aac`).
-2. `scripts/rebrand.mjs` - replaces the display name in resources, the user-facing string literals in
+2. `scripts/rebrand.mjs` — replaces the display name in resources, the user-facing string literals in
    the DEX, and the icon set; `scripts/logo.mjs`, `scripts/adaptive.mjs`,
    `scripts/preview-adaptive.mjs` generate the new branding assets.
-3. `REPORT.md` - records every change made, byte-level, plus the verification that no functional
+3. `REPORT.md` — records every change made, byte-level, plus the verification that no functional
    component was altered.
 4. Build and signing steps are documented in `REPORT.md` (§ "Rebuild") so the modified binary can be
    reproduced from the upstream APK by anyone.
@@ -61,9 +61,9 @@ and notices are unchanged and remain in effect.
 
 ## Data sources used by the API
 
-- **MusicBrainz** - metadata, licensed CC0. Clients must send a descriptive `User-Agent` and stay at
+- **MusicBrainz** — metadata, licensed CC0. Clients must send a descriptive `User-Agent` and stay at
   or below one request per second; the API enforces both.
-- **iTunes Search API** - cover art lookups, used only to resolve artwork URLs. Artwork remains the
+- **iTunes Search API** — cover art lookups, used only to resolve artwork URLs. Artwork remains the
   property of its respective rights holders.
 
 ## Trademarks
