@@ -6,7 +6,11 @@
     "description": "Read-only music catalog and search API built on MusicBrainz (metadata) and the iTunes Search API (cover art). No API keys required.",
     "license": { "name": "MIT", "identifier": "MIT" }
   },
-  "servers": [{ "url": "http://127.0.0.1:8788", "description": "Local development" }],
+  "servers": [
+    { "url": "/", "description": "The deployment serving this document" },
+    { "url": "https://lama-music-api-5xtwvs.freebuff.site", "description": "Public deployment" },
+    { "url": "http://127.0.0.1:8788", "description": "Local development" }
+  ],
   "tags": [
     { "name": "catalog", "description": "Artists, albums and tracks" },
     { "name": "search", "description": "Full-text search" },
