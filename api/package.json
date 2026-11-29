@@ -10,6 +10,7 @@
   "scripts": {
     "start": "bun src/server.ts",
     "dev": "bun --watch src/server.ts",
+    "build:worker": "bun build worker/index.ts --target=browser --format=esm --minify --outfile=dist/worker.js",
     "test": "bun test",
     "smoke": "bun scripts/smoke.ts"
   }

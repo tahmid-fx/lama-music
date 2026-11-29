@@ -15,6 +15,7 @@ testdata/
 
 # Node/Bun
 node_modules/
+dist/
 bun.lockb
 .env
 .env.*
