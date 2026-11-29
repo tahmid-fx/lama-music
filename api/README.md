@@ -5,10 +5,37 @@ who needs free artist/album/track lookups without an API key.
 
 - **Metadata:** [MusicBrainz](https://musicbrainz.org) web service (CC0 data).
 - **Cover art:** [iTunes Search API](https://performance-partners.apple.com/search-api) (no key, no account).
-- **Runtime:** [Bun](https://bun.sh) + TypeScript. **Zero dependencies**, no build step.
+- **Runtime:** [Bun](https://bun.sh) + TypeScript, or a plain Cloudflare Worker. **Zero dependencies**, no build step.
 - **Licence:** MIT (see [LICENSE](LICENSE)). This is separate from the GPLv3 app in the repository root.
 
 Nothing is scraped, no YouTube, no Spotify, no accounts, no writes: the API never stores user data.
+
+## Live deployment
+
+A public instance runs as a single Cloudflare Worker (no bindings, no secrets):
+
+```
+https://lama-music-api-5xtwvs.freebuff.site
+```
+
+```bash
+curl "https://lama-music-api-5xtwvs.freebuff.site/v1/search?q=clairo&type=artist&limit=1"
+curl "https://lama-music-api-5xtwvs.freebuff.site/v1/albums/6fb46378-9cb7-4693-b76d-a62f2cc09214"
+```
+
+Open the root URL for the human-readable endpoint list. The banner at `/` and the `servers` list in
+`/openapi.json` are derived from the deployment, so they are correct on any host.
+
+To deploy it yourself from source:
+
+```bash
+cd api
+bun run build:worker    # bundles worker/index.ts -> dist/worker.js (no dependencies)
+bun run smoke           # optional: 23 checks against a local instance first
+```
+
+The bundle is a plain ES-module Worker exporting `{ fetch }`; `deploy.json` points at it. Run it on
+any Workers-compatible host (Freebuff Sites, `wrangler deploy`) or keep using the Bun process below.
 
 ## Run it
 
@@ -235,7 +262,10 @@ src/normalize.ts     input validation and MusicBrainz/iTunes mapping helpers
 src/musicbrainz.ts   search, browse and lookup against MusicBrainz
 src/itunes.ts        cover art lookup (three matching passes)
 src/types.ts         response contracts
-src/server.ts        routing, envelopes, rate limiting, docs page
+src/app.ts           routing, envelopes, rate limiting, docs page (runtime-agnostic fetch handler)
+src/server.ts        Bun entry: Bun.serve over the shared handler
+worker/index.ts      Cloudflare Worker entry: exports { fetch } over the same handler
+deploy.json          Worker manifest consumed by the deployment
 openapi.json         OpenAPI 3.1 spec served at /openapi.json
 tests/               unit tests
 scripts/smoke.ts     live end-to-end checks
@@ -243,8 +273,15 @@ scripts/smoke.ts     live end-to-end checks
 
 ## Deployment notes
 
-The service is a single Bun process with no dependencies, so it runs anywhere Bun does, behind any
-reverse proxy. Bind with `HOST=0.0.0.0` in a container, keep `MB_USER_AGENT` pointing at your own
-deployment, and set `MB_MIN_GAP_MS` no lower than 1000 to stay inside MusicBrainz's rate limit. The
-in-process cache means you want a single instance (or accept a cold cache per instance) — a shared
-Redis cache is only worth adding if you run many replicas.
+The handler is runtime-agnostic, so there are two equivalent ways to run it:
+
+- **Bun process:** anywhere Bun runs, behind any reverse proxy. Bind with `HOST=0.0.0.0` in a
+  container, keep `MB_USER_AGENT` pointing at your own deployment, and set `MB_MIN_GAP_MS` no lower
+  than 1000 to stay inside MusicBrainz's rate limit.
+- **Cloudflare Worker:** `bun run build:worker`, then deploy the `dist/worker.js` bundle listed in
+  `deploy.json`. No bindings, variables or secrets are needed.
+
+The in-process cache means you want a single instance (or accept a cold cache per instance) — a
+shared Redis cache is only worth adding if you run many replicas. Note that on a Worker the cache
+lives as long as the isolate, so expect occasional cold requests; MusicBrainz sometimes rate-limits
+shared datacentre IPs, which can make a cold album lookup take a few seconds.

@@ -57,6 +57,15 @@ A dependency-free Bun + TypeScript service over open data: metadata from
 [MusicBrainz](https://musicbrainz.org), cover art from the iTunes Search API. No keys, no accounts,
 no scraping.
 
+**Live:** <https://lama-music-api-5xtwvs.freebuff.site> — the same handler, deployed as one
+dependency-free Cloudflare Worker (`api/worker/index.ts`).
+
+```bash
+curl "https://lama-music-api-5xtwvs.freebuff.site/v1/search?q=clairo&type=artist&limit=1"
+```
+
+Run it locally instead:
+
 ```bash
 cd api
 bun src/server.ts          # http://127.0.0.1:8788
@@ -107,6 +116,8 @@ Full documentation, response shapes and limits: [`api/README.md`](api/README.md)
 api/                 catalog + search API (Bun, no dependencies)
   src/               config, HTTP client, MusicBrainz & iTunes clients, routes
   tests/             unit tests (bun test)
+  worker/index.ts    Cloudflare Worker entry (exports the same fetch handler)
+  deploy.json        Worker deployment manifest (points at dist/worker.js)
   scripts/smoke.ts   live end-to-end checks against a running instance
   openapi.json       OpenAPI 3.1 description
 scripts/             rebrand + icon generation + ADB helper scripts
