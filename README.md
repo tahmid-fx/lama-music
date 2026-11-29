@@ -5,7 +5,7 @@ A rebranded build of the open-source **LastWave** Android music player, plus a s
 
 This repository holds the branding work (scripts, icon sources, build/runtime reports) and the API.
 
-**Current:** [v6.1.3](../../releases/tag/v6.1.3) - `LamaMusic-v6.1.3-universal.apk`, link: https://github.com/tahmid-fx/lama-music/releases/tag/v6.1.3 a source build
+**Current:** Lama music [v6.1.3](../../releases/tag/v6.1.3) - `LamaMusic-v6.1.3-universal.apk`, link: https://github.com/tahmid-fx/lama-music/releases/tag/v6.1.3 a source build
 with the interface ported from [Convx](https://github.com/cosmictaserdev-creator/Convx): neutral
 surfaces with the accent kept for interactive elements, Convx type scale and corner language, the
 floating navigation capsule, and the Lama Music llama icon applied everywhere (launcher, adaptive
