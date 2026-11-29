@@ -12,9 +12,8 @@ floating navigation capsule, and the Lama Music llama icon applied everywhere (l
 icon, login, About, notification). 38,710,130 bytes, SHA-256
 `9dd2ab2f92779e4dbb1585d2eb5f931f4a9a196f7bc1fe4533c32c2dab7659ad`.
 
-**Previous:** [v5.3.0](../../releases/tag/v5.3.0) - link: https://github.com/tahmid-fx/lama-music/releases/tag/v5.3.0 
-(`LamaMusic-v5.3.0-universal.apk`, 42,607,194 bytes, SHA-256
-`3737b2f1d6a96501c2c7a8b8331b29a05681247a3f46ad14b7556f5e1838efbd`). Both stay published.
+**Previous:** [v5.3.0](../../releases/tag/v5.3.0) (`LamaMusic-v5.3.0-universal.apk`, 42,607,194 bytes, SHA-256
+`3737b2f1d6a96501c2c7a8b8331b29a05681247a3f46ad14b7556f5e1838efbd`) - link: https://github.com/tahmid-fx/lama-music/releases/tag/v5.3.0  . Both stay published.
 
 | | |
 |---|---|
