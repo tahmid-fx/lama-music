@@ -1,0 +1,233 @@
+--- a/app/src/main/java/com/lastwave/app/ui/theme/Md3SchemeBuilder.kt
++++ b/app/src/main/java/com/lastwave/app/ui/theme/Md3SchemeBuilder.kt
+@@ -398,6 +398,75 @@
+         )
+     }
+ 
++    // ---------------------------------------------------------------- Convx
++    /**
++     * v6.1.3 Convx surfaces: neutral grouped backgrounds (true-black-ish in dark,
++     * white with #F2F2F7 groups in light) and the accent kept for interactive
++     * elements only. Without this the artwork-seeded scheme paints every card in a
++     * tinted primary/secondary container, so the app still read as LastWave even
++     * with Convx type and corners.
++     */
++    private val ConvxBackgroundDark = Color(0xFF121212)
++    private val ConvxCardDark = Color(0xFF1C1C1E)
++    private val ConvxCardSecondaryDark = Color(0xFF2C2C2E)
++    private val ConvxBackgroundLight = Color(0xFFFFFFFF)
++    private val ConvxCardLight = Color(0xFFF2F2F7)
++
++    fun applyConvxSurfaces(scheme: ColorScheme, dark: Boolean): ColorScheme = if (dark) {
++        scheme.copy(
++            background = ConvxBackgroundDark,
++            onBackground = Color(0xFFFFFFFF),
++            surface = ConvxBackgroundDark,
++            onSurface = Color(0xFFFFFFFF),
++            surfaceDim = Color(0xFF0E0E0E),
++            surfaceBright = ConvxCardSecondaryDark,
++            surfaceContainerLowest = Color(0xFF0A0A0A),
++            surfaceContainerLow = Color(0xFF161616),
++            surfaceContainer = ConvxCardDark,
++            surfaceContainerHigh = Color(0xFF232325),
++            surfaceContainerHighest = ConvxCardSecondaryDark,
++            surfaceVariant = ConvxCardDark,
++            onSurfaceVariant = Color(0xFFA1A1AA),
++            outline = Color(0xFF545458),
++            outlineVariant = ConvxCardSecondaryDark,
++            inverseSurface = Color(0xFFE5E5EA),
++            inverseOnSurface = ConvxBackgroundDark,
++            // Neutral tiles; the accent is drawn on the icon inside them.
++            primaryContainer = ConvxCardSecondaryDark,
++            onPrimaryContainer = scheme.primary,
++            secondaryContainer = ConvxCardSecondaryDark,
++            onSecondaryContainer = scheme.primary,
++            tertiaryContainer = ConvxCardDark,
++            onTertiaryContainer = scheme.primary,
++        )
++    } else {
++        scheme.copy(
++            background = ConvxBackgroundLight,
++            onBackground = Color(0xFF000000),
++            surface = ConvxBackgroundLight,
++            onSurface = Color(0xFF000000),
++            surfaceDim = Color(0xFFE5E5EA),
++            surfaceBright = ConvxBackgroundLight,
++            surfaceContainerLowest = ConvxBackgroundLight,
++            surfaceContainerLow = Color(0xFFF7F7FA),
++            surfaceContainer = ConvxCardLight,
++            surfaceContainerHigh = Color(0xFFEBEBF0),
++            surfaceContainerHighest = Color(0xFFE5E5EA),
++            surfaceVariant = ConvxCardLight,
++            onSurfaceVariant = Color(0xFF6C6C70),
++            outline = Color(0xFFC6C6C8),
++            outlineVariant = Color(0xFFE5E5EA),
++            inverseSurface = ConvxCardDark,
++            inverseOnSurface = Color(0xFFFFFFFF),
++            primaryContainer = ConvxCardLight,
++            onPrimaryContainer = scheme.primary,
++            secondaryContainer = ConvxCardLight,
++            onSecondaryContainer = scheme.primary,
++            tertiaryContainer = ConvxCardLight,
++            onTertiaryContainer = scheme.primary,
++        )
++    }
++
+     internal fun contrast(a: Color, b: Color): Double {
+         val la = a.luminance() + 0.05
+         val lb = b.luminance() + 0.05
+--- a/app/src/main/java/com/lastwave/app/ui/theme/Theme.kt
++++ b/app/src/main/java/com/lastwave/app/ui/theme/Theme.kt
+@@ -100,9 +100,14 @@
+     }
+     // ThemeRepository resolves the scheme (now-playing artwork, else wallpaper
+     // Monet on S+), so the UI, widgets and notification agree. Animated so
+-    // the theme glides between songs instead of jumping.
++    // the theme glides between songs instead of jumping. v6.1.3 layers the
++    // Convx neutral surfaces over it: the accent stays on interactive elements,
++    // every card/grouped list is a neutral iOS-style surface.
+     val activeColorScheme = animateColorScheme(
+-        if (isDark) themeState.darkColorScheme else themeState.lightColorScheme,
++        Md3SchemeBuilder.applyConvxSurfaces(
++            if (isDark) themeState.darkColorScheme else themeState.lightColorScheme,
++            isDark,
++        ),
+     )
+ 
+     val view = LocalView.current
+--- a/app/src/main/java/com/lastwave/app/ui/auth/LoginScreen.kt
++++ b/app/src/main/java/com/lastwave/app/ui/auth/LoginScreen.kt
+@@ -2,6 +2,8 @@
+ 
+ import androidx.activity.compose.rememberLauncherForActivityResult
+ import androidx.activity.result.contract.ActivityResultContracts
++import androidx.compose.foundation.Image
++import androidx.compose.foundation.background
+ import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.Column
+@@ -36,7 +38,11 @@
+ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
++import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.text.style.TextAlign
+ import com.lastwave.app.R
+@@ -105,15 +111,27 @@
+                 horizontalAlignment = Alignment.CenterHorizontally,
+                 verticalArrangement = Arrangement.Center,
+             ) {
+-                Box(Modifier.padding(bottom = 12.dp), contentAlignment = Alignment.Center) {
+-                    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+-                        Icon(
+-                            imageVector = Icons.Filled.MusicNote,
+-                            contentDescription = null,
+-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+-                            modifier = Modifier.padding(16.dp).size(32.dp),
+-                        )
+-                    }
++                // v6.1.3: the supplied Lama Music icon, drawn as the brand tile
++                // (gradient + llama glyph) instead of the generic music note.
++                Box(
++                    modifier = Modifier
++                        .padding(bottom = 12.dp)
++                        .size(80.dp)
++                        .clip(RoundedCornerShape(20.dp))
++                        .background(
++                            Brush.linearGradient(
++                                0f to Color(0xFF8B2BF5),
++                                0.5f to Color(0xFF3B5BFF),
++                                1f to Color(0xFF16E3F5),
++                            ),
++                        ),
++                    contentAlignment = Alignment.Center,
++                ) {
++                    Image(
++                        painter = painterResource(R.drawable.ic_launcher_logo),
++                        contentDescription = stringResource(R.string.set_about_title),
++                        modifier = Modifier.size(58.dp),
++                    )
+                 }
+                 Text(stringResource(R.string.set_about_title), style = MaterialTheme.typography.headlineMedium)
+                 Text(
+--- a/app/src/main/res/values/colors.xml
++++ b/app/src/main/res/values/colors.xml
+@@ -5,10 +5,11 @@
+          never flashes a mismatched color. -->
+     <color name="splash_background">#FF100F0F</color>
+ 
+-    <!-- LastWave app icon (Aug 2026 restore): the lime circle behind the
+-         four bars in the official logo. Used as the adaptive icon's
+-         background layer, paired with ic_launcher_foreground for the bars. -->
+-    <color name="ic_launcher_background">#FFC9FB00</color>
++    <!-- Lama Music adaptive icon: the brand gradient lives in
++         drawable/ic_launcher_bg.xml and the llama glyph in
++         ic_launcher_foreground. These colours back the alternate icon
++         variants (desktop/white/black). -->
++    <color name="ic_launcher_background">#FF3B5BFF</color>
+     <color name="ic_launcher_background_desktop">#FFBFF30C</color>
+     <color name="ic_launcher_background_white">#FFFFFFFF</color>
+     <color name="ic_launcher_background_black">#FF000000</color>
+--- a/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
++++ b/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@color/ic_launcher_background" />
++    <background android:drawable="@drawable/ic_launcher_bg" />
+     <foreground android:drawable="@drawable/ic_launcher_foreground" />
+     <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+ </adaptive-icon>
+--- a/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
++++ b/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@color/ic_launcher_background" />
++    <background android:drawable="@drawable/ic_launcher_bg" />
+     <foreground android:drawable="@drawable/ic_launcher_foreground" />
+     <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+ </adaptive-icon>
+--- a/app/src/main/res/mipmap-anydpi-v26/ic_launcher_desktop.xml
++++ b/app/src/main/res/mipmap-anydpi-v26/ic_launcher_desktop.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@color/ic_launcher_background_desktop" />
++    <background android:drawable="@drawable/ic_launcher_bg" />
+     <foreground android:drawable="@drawable/ic_launcher_foreground_desktop" />
+     <monochrome android:drawable="@drawable/ic_launcher_foreground_desktop" />
+ </adaptive-icon>
+--- a/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round_desktop.xml
++++ b/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round_desktop.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@color/ic_launcher_background_desktop" />
++    <background android:drawable="@drawable/ic_launcher_bg" />
+     <foreground android:drawable="@drawable/ic_launcher_foreground_desktop" />
+     <monochrome android:drawable="@drawable/ic_launcher_foreground_desktop" />
+ </adaptive-icon>
+--- a/app/src/main/res/drawable/ic_launcher_bg.xml
++++ b/app/src/main/res/drawable/ic_launcher_bg.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:aapt="http://schemas.android.com/aapt"
++    android:width="108dp" android:height="108dp"
++    android:viewportWidth="108" android:viewportHeight="108">
++    <path android:pathData="M0,0h108v108h-108z">
++        <aapt:attr name="android:fillColor">
++            <gradient android:type="linear"
++                android:startX="0" android:startY="108"
++                android:endX="108" android:endY="0"
++                android:startColor="#7F09F5"
++                android:centerColor="#2E6BF2"
++                android:endColor="#01E8FA" />
++        </aapt:attr></path>
++</vector>

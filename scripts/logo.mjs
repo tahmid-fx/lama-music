@@ -241,6 +241,20 @@ function writeArt(size, file, src = art) {
   writeFileSync(`${OUT}/${file}`, encodePNG(size, size, resized));
 }
 
+// Adaptive-icon foreground: the glyph alone on a transparent 108dp canvas,
+// scaled into the 66dp safe zone so launcher masks and the splash zoom never
+// clip it. (writeTile is a full-bleed tile and would double the background.)
+function writeArtInset(size, file, src = art, inner = size) {
+  const canvas = Buffer.alloc(size * size * 4);
+  const box = Math.max(1, Math.round(inner));
+  const resized = boxResize(src, cw, chh, box, box);
+  const off = Math.round((size - box) / 2);
+  for (let y = 0; y < box; y++) {
+    resized.copy(canvas, ((y + off) * size + off) * 4, y * box * 4, (y + 1) * box * 4);
+  }
+  writeFileSync(`${OUT}/${file}`, encodePNG(size, size, canvas));
+}
+
 const DENS = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 for (const [d, f] of Object.entries(DENS)) {
   const legacy = Math.round(48 * f);
@@ -249,10 +263,16 @@ for (const [d, f] of Object.entries(DENS)) {
   for (const name of ["ic_launcher", "ic_launcher_desktop", "ic_launcher_white", "ic_launcher_black"]) {
     writeTile(legacy, `mipmap-${d}_${name}.png`);
     writeTile(legacy, `mipmap-${d}_${name.replace("ic_launcher", "ic_launcher_round")}.png`, { circular: true });
-    writeTile(adaptive, `drawable-${d}_${name.replace("ic_launcher", "ic_launcher_foreground")}.png`);
+    const glyph = name.endsWith("_white") ? artDark : art;
+    // white icon variant is a white background, so its glyph must be dark
+    writeArtInset(
+      adaptive,
+      `drawable-${d}_${name.replace("ic_launcher", "ic_launcher_foreground")}.png`,
+      glyph,
+      Math.round((adaptive * 66) / 108),
+    );
     const logoName = name.replace("ic_launcher", "ic_launcher_logo");
-    // white icon variant is a white tile, so its glyph must be dark
-    writeArt(logo, `drawable-${d}_${logoName}.png`, name.endsWith("_white") ? artDark : art);
+    writeArt(logo, `drawable-${d}_${logoName}.png`, glyph);
   }
   writeArt(logo, `drawable-${d}_ic_lastwave_logo_mono.png`);
   writeArt(logo, `drawable-${d}_ic_widget_logo_mark.png`);

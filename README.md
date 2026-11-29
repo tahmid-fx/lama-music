@@ -4,28 +4,42 @@ A rebranded build of the open-source **LastWave** Android music player, plus a s
 **catalog & search API** for it.
 
 This repository holds the branding work (scripts, icon sources, build/runtime reports) and the API.
-The signed APK is attached to the [v5.3.0 release](../../releases/tag/v5.3.0) as
-`LamaMusic-v5.3.0-universal.apk` (42,607,194 bytes, SHA-256
-`3737b2f1d6a96501c2c7a8b8331b29a05681247a3f46ad14b7556f5e1838efbd`).
+
+**Current:** [v6.1.3](../../releases/tag/v6.1.3) - `LamaMusic-v6.1.3-universal.apk`, a source build
+with the interface ported from [Convx](https://github.com/cosmictaserdev-creator/Convx): neutral
+surfaces with the accent kept for interactive elements, Convx type scale and corner language, the
+floating navigation capsule, and the Lama Music llama icon applied everywhere (launcher, adaptive
+icon, login, About, notification). 38,710,130 bytes, SHA-256
+`9dd2ab2f92779e4dbb1585d2eb5f931f4a9a196f7bc1fe4533c32c2dab7659ad`.
+
+**Previous:** [v6.1.2](../../releases/tag/v6.1.2) was the first source build (Convx type and
+corners only, icons still vector LastWave marks in-app); [v5.3.0](../../releases/tag/v5.3.0)
+(`LamaMusic-v5.3.0-universal.apk`, 42,607,194 bytes, SHA-256
+`3737b2f1d6a96501c2c7a8b8331b29a05681247a3f46ad14b7556f5e1838efbd`). Both stay published.
 
 | | |
 |---|---|
-| App version | 5.3.0 (versionCode 34) |
+| App version | 6.1.3 (versionCode 63) |
 | Package id | `com.lastwave.app` (unchanged) |
 | Min / target SDK | 29 / 35 |
-| APK size | 42,607,194 bytes |
-| APK SHA-256 | `3737b2f1d6a96501c2c7a8b8331b29a05681247a3f46ad14b7556f5e1838efbd` |
+| APK size | 38,710,130 bytes |
+| APK SHA-256 | `9dd2ab2f92779e4dbb1585d2eb5f931f4a9a196f7bc1fe4533c32c2dab7659ad` |
 
 ## What the rebrand changed
 
-The app is patched at the resource and presentation-literal level — it is the same player underneath,
+The app is patched at the resource and presentation-literal level - it is the same player underneath,
 not a rewrite.
 
 - **Name and label** → "Lama Music" in all 20 bundled locales (306 resource strings).
 - **Visible text** → 35 user-facing string literals in the DEX (About, onboarding, player messages).
 - **Icons** → 103 PNGs regenerated: legacy launcher icons, round icons, and the adaptive icon's
   foreground/background/monochrome layers.
-- **Theme** → the signature lime colour kept, with the app name swapped.
+- **Theme** → v6.1.3 ships the Convx surface system (neutral near-black/white backgrounds,
+  `#1C1C1E` cards, neutral labels, accent on interactive elements only) instead of the artwork-tinted
+  Material containers.
+- **In-app logo** → the llama mark replaced the four-bar vector drawables (`ic_launcher_logo*`,
+  `ic_lastwave_logo_mono`, `ic_widget_logo_mark`, `ic_launcher_foreground*`) and the generic music
+  note on the login screen, and the adaptive icon now uses the brand gradient behind the glyph.
 
 Preserved on purpose, and verified after building:
 
@@ -38,7 +52,7 @@ Preserved on purpose, and verified after building:
 `REPORT.md` documents every modification, the verification method, and the runtime test results
 (install, launch, playback, notification, background playback, lock-screen controls, About screen,
 launcher icon). The emulator screenshots those checks refer to were produced during the build and are
-not committed here — the repository deliberately ships without binary captures.
+not committed here - the repository deliberately ships without binary captures.
 
 ## Known caveats
 
@@ -57,7 +71,7 @@ A dependency-free Bun + TypeScript service over open data: metadata from
 [MusicBrainz](https://musicbrainz.org), cover art from the iTunes Search API. No keys, no accounts,
 no scraping.
 
-**Live:** <https://lama-music-api-5xtwvs.freebuff.site> — the same handler, deployed as one
+**Live:** <https://lama-music-api-5xtwvs.freebuff.site> - the same handler, deployed as one
 dependency-free Cloudflare Worker (`api/worker/index.ts`).
 
 ```bash
@@ -128,7 +142,7 @@ REPORT.md            complete build, modification and runtime-test report
 
 This project is a derivative of [Clash-Projects/LastWave-Native](https://github.com/Clash-Projects/LastWave-Native),
 which is licensed under the **GNU General Public License v3.0**. The rebranded app and this
-repository are therefore distributed under the same license — see [`LICENSE`](LICENSE) and
+repository are therefore distributed under the same license - see [`LICENSE`](LICENSE) and
 [`NOTICE.md`](NOTICE.md) for the attribution and the source offer.
 
 The API under `api/` is an original work and is licensed separately under the **MIT** license

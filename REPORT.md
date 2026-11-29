@@ -1,4 +1,4 @@
-# Lama Music — Rebranding & Build Report
+# Lama Music - Rebranding & Build Report
 
 Rebrand of **LastWave 5.3.0** (Android) to **Lama Music**, performed as a resource- and
 branding-level modification of the shipped APK. No application logic was rewritten.
@@ -41,7 +41,7 @@ libraries exactly as the developer built them.
 
 ---
 
-## 3. Original application — analysis
+## 3. Original application - analysis
 
 | Property | Value |
 |---|---|
@@ -74,7 +74,7 @@ Capabilities present in the original (documented from the APK/manifest and prese
 - **306 resource strings** replaced across the default and 20 locale files
   (`LastWave` → `Lama Music`, e.g. `app_name`, About, widgets, dialogs, toasts,
   settings copy, backup/restore messages, share sheets).
-- **35 distinct hard-coded literals in DEX** replaced — only presentation copy:
+- **35 distinct hard-coded literals in DEX** replaced - only presentation copy:
   About/nav titles, snackbars, share text ("Join my Lama Music Jam session"),
   crash/USB diagnostic headers, Discord presence strings, media-session labels,
   lyrics source credit, and the export folder names (`/Lama Music/`, `/Lama Music/Backups/`).
@@ -105,7 +105,7 @@ Verified preserved by construction and by inspection of the rebuilt artifact:
 
 - 32/32 native libraries **byte-identical** to the original APK (audio engine untouched).
 - `assets/` **byte-identical** (AutoEQ targets, POToken page, etc.).
-- DEX integrity: **classes 11,410 / methods 65,536 / fields 51,997 / types 13,900** —
+- DEX integrity: **classes 11,410 / methods 65,536 / fields 51,997 / types 13,900** -
   the same counts as the original in all three DEX files. No class or method was added
   or dropped; only string constants changed.
 - Manifest untouched: same package, version, SDK levels, permissions, activities,
@@ -148,7 +148,7 @@ this exact key or Android will refuse to update in place.
 | Signature + zipalign verification | ✅ v1/v2/v3, zipalign verified |
 | Original APK unmodified | ✅ checksum matches upstream |
 
-### Runtime verification — now performed
+### Runtime verification - now performed
 
 A real install/launch/playback pass was executed on an Android 15 (API 35, arm64-v8a)
 emulator, and cross-checked against the untouched original APK as a control. Results and
@@ -158,22 +158,22 @@ evidence are in **§11**.
 
 ## 8. Known limitations
 
-1. **Signature change** — this APK cannot install as an update over an existing LastWave
+1. **Signature change** - this APK cannot install as an update over an existing LastWave
    install (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Uninstall LastWave first (its data will
    be lost unless exported), or install on a clean profile. It will likewise not receive
    updates from the original developer.
-2. **In-app updater** — the update checker still points at the LastWave GitHub releases and
+2. **In-app updater** - the update checker still points at the LastWave GitHub releases and
    would offer a LastWave APK that cannot install over this signature. The 5.3.0 build is
    current, so nothing prompts today; the URL was intentionally left untouched (functional
    string), but it should be repointed or disabled in a future source build.
-3. **Remote assets still original** — Discord Rich Presence large-image URL and the Jam
+3. **Remote assets still original** - Discord Rich Presence large-image URL and the Jam
    server (`jam.clashgram.org`) are hosted branding/infrastructure, unchanged.
-4. **Lime "signature theme"** — the optional theme's palette is a hard-coded Material
+4. **Lime "signature theme"** - the optional theme's palette is a hard-coded Material
    scheme in the original code (lime/teal). It is renamed to "Lama Music Signature Theme"
    but not recoloured; doing so would alter the app's whole design system.
 5. **APK size** 36.2 MB → 41.9 MB, because the rebuild keeps unshrunk resources (R8
    resource shrinking is not applied by apktool) and adds density-specific icon art.
-6. **Internal names preserved on purpose** — package `com.lastwave.app`, `lastwave://`
+6. **Internal names preserved on purpose** - package `com.lastwave.app`, `lastwave://`
    deep links, `Theme.LastWave` style names, prefs/db identifiers and native library names.
    These are not user-visible and changing them risks breaking Last.fm auth callbacks,
    upgrades and native code.
@@ -182,7 +182,7 @@ evidence are in **§11**.
 
 ---
 
-## 9. Device checks (executed on emulator — see §11)
+## 9. Device checks (executed on emulator - see §11)
 
 1. Uninstall any existing LastWave, then install `LamaMusic-v5.3.0-universal.apk`.
 2. Launcher label shows **Lama Music**, icon is the new llama mark (test on a home screen,
@@ -265,3 +265,128 @@ export ANDROID_SDK_ROOT=$PWD/android-sdk
 android-sdk/emulator/emulator -avd lama35 -no-window -no-audio -gpu swiftshader_indirect &
 android-sdk/platform-tools/adb wait-for-device
 ```
+
+---
+
+## 12. v6.1.2 - Convx interface port (source build)
+
+v6.1.2 is the first release built from **source** instead of a patched APK. The reason is
+structural: the 5.3.0 APK contains **no `res/layout` files** (verified with `unzip -l`), because
+every screen is Jetpack Compose compiled into the DEX. Resource patching therefore cannot restyle
+a screen, only recolour it.
+
+### What was built
+
+| Item | Value |
+|---|---|
+| Base | `Clash-Projects/LastWave-Native` tag `5.3.0` (GPL-3.0), fetched as a tarball |
+| Toolchain | JDK 21, Gradle 9.3.1, AGP 9.1.1, compileSdk 37, build-tools 37.0.0, NDK 28.2, CMake 3.22.1 |
+| Interface source | Convx `main` (GPL-3.0) - visual language only |
+| Artifact | `out/LamaMusic-v6.1.2-universal.apk`, 38,566,199 bytes |
+| SHA-256 | `20f1b0043df4e47fe7c0138622101275d99b2625f6e6cbb0b07701c76e0be099` |
+| versionName / versionCode | 6.1.2 / 62 |
+| Signature | existing Lama Music key, RSA-4096 / SHA384withRSA, v1+v2+v3, zipalign verified |
+
+### Interface changes (Convx → Lama Music)
+
+Ported in `patches/ConvxDesign.kt` (+ `patches/lama-6.1.2-convx-ui.patch`):
+
+- **Type scale** - Convx's neutral weights (400/500 instead of the 2.0 scale's 760/800 bold cuts),
+  16/24, 14/20, 12/16 body ladder and negative tracking on display sizes (−1.1 to −0.3 sp).
+  Google Sans Flex remains the typeface; Convx's bundled **SF Pro** is Apple's and was not copied.
+- **Corner language** - 8dp artwork, 14dp cards, 18dp large cards, 26dp grouped lists, 38dp sheets
+  (5.3.0 used 8/12/16/20/28).
+- **Navigation** - the 32dp rounded dock became Convx's 50% floating **capsule**, with 12dp
+  margins.
+
+Deliberately **not** taken from Convx: playback, InnerTube, account, Jam/Listen-Together, AI DJ and
+canvas-artwork code. Lama Music keeps its own engine, Room database, services, Cast, Android Auto
+and widgets.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Upstream source builds unmodified | PASS - `BUILD SUCCESSFUL`, 37,959,123-byte APK |
+| v6.1.2 build | PASS - `BUILD SUCCESSFUL in 1m39s`, 95 tasks |
+| `aapt2 dump badging` | `com.lastwave.app`, versionCode 62, versionName 6.1.2, label `Lama Music` |
+| Signature + zipalign | v3 verified against cert SHA-256 `07:A8:89:34:…:22:FE`, zipalign verified |
+| All locale labels | `application-label-*` all read `Lama Music` |
+| v5.3.0 artifact untouched | SHA-256 still `3737b2f1…e1838efbd` |
+
+### Not verified in this run
+
+- No emulator install/launch/playback pass for v6.1.2 - the UI changes compile and package, but the
+  rendered screens were not inspected on a device.
+- Convx's accent-only colour routing and its hero-palette artwork theming were **not** ported; the
+  app keeps LastWave's artwork-derived Material scheme.
+- Signed-in YouTube Music features, Cast, Bluetooth and USB-DAC paths were not exercised.
+
+---
+
+## 13. v6.1.3 - icons actually replaced, Convx surfaces applied
+
+v6.1.2 changed type and corners but shipped none of the new logo in the UI, and kept the
+tinted Material containers. Two causes, both fixed here.
+
+### Why the logo was still LastWave
+
+`scripts/rebrand-source.mjs` only replaced files that already existed and only in `mipmap-*`.
+The upstream tree draws every in-app logo as **vector XML** (`ic_launcher_logo*.xml`,
+`ic_lastwave_logo_mono.xml`, `ic_widget_logo_mark.xml`, `ic_launcher_foreground*.xml`), and it
+has no `drawable-mdpi/hdpi/xhdpi/...` folders at all, so all 50 drawable assets were skipped.
+The adaptive launcher icon therefore still composed the lime `#C9FB00` background with the
+four-bar vector foreground - on Android 8+ that is the icon the launcher actually shows.
+
+Fixes:
+
+- `scripts/rebrand-source.mjs` now retires a vector XML when its PNG replacement lands, and creates
+  the density folders it needs, so the llama replaces every in-app mark (idempotent on re-runs).
+- `scripts/logo.mjs` emits the adaptive **foreground** as the glyph alone on a transparent 108dp
+  canvas, scaled into the 66dp safe zone (previously it wrote a full-bleed tile, unusable as a
+  foreground layer).
+- `drawable/ic_launcher_bg.xml` adds the brand gradient (violet -> cobalt -> cyan) as the adaptive
+  icon background, replacing the lime circle.
+- `LoginScreen.kt` draws the brand tile + llama glyph instead of `Icons.Filled.MusicNote`.
+
+### UI
+
+`Md3SchemeBuilder.applyConvxSurfaces(...)` is applied to every scheme in `LastWaveTheme`, so the
+artwork/wallpaper-derived palette only reaches interactive elements:
+
+| Token | Dark | Light |
+|---|---|---|
+| background / surface | `#121212` | `#FFFFFF` |
+| card (`surfaceContainer`) | `#1C1C1E` | `#F2F2F7` |
+| elevated (`surfaceContainerHighest`) | `#2C2C2E` | `#E5E5EA` |
+| primary/secondary/tertiary container | `#2C2C2E` | `#F2F2F7` |
+| on container | accent colour | accent colour |
+| labels | `#FFFFFF` / `#A1A1AA` | `#000000` / `#6C6C70` |
+| separators | `#545458` | `#C6C6C8` |
+
+The user's accent (wallpaper Monet / artwork) still colours buttons, icons inside neutral tiles and
+selected states, which is exactly Convx's routing. Source patch:
+`patches/lama-6.1.3-convx-surfaces.patch`.
+
+### Verification (Android 15 emulator, API 35)
+
+| Check | Result |
+|---|---|
+| Build | PASS - `BUILD SUCCESSFUL in 3m 13s`, 95 tasks |
+| `aapt2 dump badging` | `com.lastwave.app`, versionCode 63, versionName 6.1.3, label `Lama Music` |
+| Signature / zipalign | v3 verified, zipalign verified |
+| Adaptive icon resources | `background -> @drawable/ic_launcher_bg` (gradient), `foreground`/`monochrome` -> llama PNG at all 5 densities |
+| Install | PASS - `adb install` Success over a clean uninstall |
+| Launcher icon | PASS - llama on the brand gradient, round mask (`docs/runtime-tests/11-launcher-icon-6.1.3.png`) |
+| Login screen | PASS - brand tile with llama glyph, neutral surfaces (`08-login-6.1.3.png`) |
+| Home / Library (dark) | PASS - black background, `#1C1C1E` cards, neutral labels, accent icons, floating capsule dock (`09`, `10`) |
+
+Not covered: playback, notification, lock-screen controls and signed-in features were not re-run for
+v6.1.3 (the playback engine is untouched by these changes); light-theme screens were checked on the
+login screen only.
+
+| Item | Value |
+|---|---|
+| Artifact | `out/LamaMusic-v6.1.3-universal.apk` |
+| Size | 38,710,130 bytes |
+| SHA-256 | `9dd2ab2f92779e4dbb1585d2eb5f931f4a9a196f7bc1fe4533c32c2dab7659ad` |

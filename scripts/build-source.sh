@@ -103,7 +103,7 @@ cp "$BUILT" "$ARTIFACT"
 
 # ---- 5. verify -------------------------------------------------------------
 echo "==> verifying"
-"$ROOT/tools/aapt2/aapt2" dump badging "$ARTIFACT" | head -1
+"$ROOT/tools/aapt2/aapt2" dump badging "$ARTIFACT" | sed -n '1p'
 java -jar "$ROOT/tools/uber-apk-signer.jar" -y -a "$ARTIFACT" 2>&1 |
   grep -E "zipalign verified|signature verified" || { echo "signature verification failed" >&2; exit 1; }
 
