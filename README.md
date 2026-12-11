@@ -5,23 +5,28 @@ A rebranded build of the open-source **LastWave** Android music player, plus a s
 
 This repository holds the branding work (scripts, icon sources, build/runtime reports) and the API.
 
-**Current:** Lama music [v6.1.3](../../releases/tag/v6.1.3) - `LamaMusic-v6.1.3-universal.apk`, link: https://github.com/tahmid-fx/lama-music/releases/tag/v6.1.3 a source build
-with the interface ported from [Convx](https://github.com/cosmictaserdev-creator/Convx): neutral
-surfaces with the accent kept for interactive elements, Convx type scale and corner language, the
-floating navigation capsule, and the Lama Music llama icon applied everywhere (launcher, adaptive
-icon, login, About, notification). 38,710,130 bytes, SHA-256
-`9dd2ab2f92779e4dbb1585d2eb5f931f4a9a196f7bc1fe4533c32c2dab7659ad`.
+**Current:** [v6.2.4](../../releases/tag/v6.2.4) - `LamaMusic-v6.2.4-universal.apk`, a source build
+with the v6.2.4 purple redesign: purple-to-pink gradient backgrounds, translucent glass cards and
+chips, a reference-style Home header with a visible working Search button, colourful action tiles on
+the Create screen, and a Now Playing screen with circular artwork, a live progress ring and a
+lavender-blue wash. 38,709,091 bytes, SHA-256
+`f4a47cb244a78cc5b2b53f886e8166dfc743e1265af4e08328eae493050054f6`.
 
-**Previous:** [v5.3.0](../../releases/tag/v5.3.0) (`LamaMusic-v5.3.0-universal.apk`, 42,607,194 bytes, SHA-256
-`3737b2f1d6a96501c2c7a8b8331b29a05681247a3f46ad14b7556f5e1838efbd`) - link: https://github.com/tahmid-fx/lama-music/releases/tag/v5.3.0  . Both stay published.
+**Previous:** [v6.1.3](../../releases/tag/v6.1.3) shipped the Convx neutral surface system
+(38,710,130 bytes, SHA-256 `9dd2ab2f92779e4dbb1585d2eb5f931f4a9a196f7bc1fe4533c32c2dab7659ad`).
+
+**Previous:** [v6.1.2](../../releases/tag/v6.1.2) was the first source build (Convx type and
+corners only, icons still vector LastWave marks in-app); [v5.3.0](../../releases/tag/v5.3.0)
+(`LamaMusic-v5.3.0-universal.apk`, 42,607,194 bytes, SHA-256
+`3737b2f1d6a96501c2c7a8b8331b29a05681247a3f46ad14b7556f5e1838efbd`). Both stay published.
 
 | | |
 |---|---|
-| App version | 6.1.3 (versionCode 63) |
+| App version | 6.2.4 (versionCode 64) |
 | Package id | `com.lastwave.app` (unchanged) |
 | Min / target SDK | 29 / 35 |
-| APK size | 38,710,130 bytes |
-| APK SHA-256 | `9dd2ab2f92779e4dbb1585d2eb5f931f4a9a196f7bc1fe4533c32c2dab7659ad` |
+| APK size | 38,709,091 bytes |
+| APK SHA-256 | `f4a47cb244a78cc5b2b53f886e8166dfc743e1265af4e08328eae493050054f6` |
 
 ## What the rebrand changed
 
@@ -32,9 +37,9 @@ not a rewrite.
 - **Visible text** → 35 user-facing string literals in the DEX (About, onboarding, player messages).
 - **Icons** → 103 PNGs regenerated: legacy launcher icons, round icons, and the adaptive icon's
   foreground/background/monochrome layers.
-- **Theme** → v6.1.3 ships the Convx surface system (neutral near-black/white backgrounds,
-  `#1C1C1E` cards, neutral labels, accent on interactive elements only) instead of the artwork-tinted
-  Material containers.
+- **Theme** → v6.2.4 ships the purple gradient + glass system (`#190D32` base, violet/pink
+  ambient gradients, translucent glass cards with thin light borders, brand purple accents) instead
+  of the v6.1.3 neutral surfaces or the artwork-tinted Material containers.
 - **In-app logo** → the llama mark replaced the four-bar vector drawables (`ic_launcher_logo*`,
   `ic_lastwave_logo_mono`, `ic_widget_logo_mark`, `ic_launcher_foreground*`) and the generic music
   note on the login screen, and the adaptive icon now uses the brand gradient behind the glyph.
