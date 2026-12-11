@@ -5,14 +5,8 @@ A rebranded build of the open-source **LastWave** Android music player, plus a s
 
 This repository holds the branding work (scripts, icon sources, build/runtime reports) and the API.
 
-**Current:** [v6.2.4](../../releases/tag/v6.2.4) - `LamaMusic-v6.2.4-universal.apk`, a source build
-with the v6.2.4 purple redesign: purple-to-pink gradient backgrounds, translucent glass cards and
-chips, a reference-style Home header with a visible working Search button, colourful action tiles on
-the Create screen, and a Now Playing screen with circular artwork, a live progress ring and a
-lavender-blue wash. 38,709,091 bytes, SHA-256
-`f4a47cb244a78cc5b2b53f886e8166dfc743e1265af4e08328eae493050054f6`.
 
-**Previous:** [v6.1.3](../../releases/tag/v6.1.3) shipped the Convx neutral surface system
+**Current:** [v6.1.3](../../releases/tag/v6.1.3) shipped the Convx neutral surface system
 (38,710,130 bytes, SHA-256 `9dd2ab2f92779e4dbb1585d2eb5f931f4a9a196f7bc1fe4533c32c2dab7659ad`).
 
 **Previous:** [v6.1.2](../../releases/tag/v6.1.2) was the first source build (Convx type and
@@ -22,7 +16,7 @@ corners only, icons still vector LastWave marks in-app); [v5.3.0](../../releases
 
 | | |
 |---|---|
-| App version | 6.2.4 (versionCode 64) |
+| App version | 6.1.3 (versionCode 64) |
 | Package id | `com.lastwave.app` (unchanged) |
 | Min / target SDK | 29 / 35 |
 | APK size | 38,709,091 bytes |
